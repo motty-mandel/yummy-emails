@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8" />
+  <title>My Gmail Viewer</title>
+</head>
+
+<body>
+  <h1>My Gmail Viewer</h1>
+
+  <a href="http://localhost:3000/auth/google">Connect Gmail</a>
+
+  <button onclick="loadEmails()">Load Emails</button>
+
+  <div id="email-list"></div>
+
+  <script>
+
+    async function loadEmails() {
+      const res = await fetch("http://localhost:3000/api/emails", {
+        credentials: "include", // <-- SEND COOKIES!
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        alert("Error: " + text);
+        return;
+      }
+
+      const data = await res.json();
+      console.log(data.emails[0].snippet);
+      const container = document.getElementById("email-list");
+      container.innerHTML = "";
+
+      data.emails.forEach((email) => {
+        const div = document.createElement("div");
+        div.style.border = "1px solid #ccc";
+        div.style.margin = "8px 0";
+        div.style.padding = "8px";
+        div.innerHTML = `
+      <p>${email.snippet}</p>
+    `;
+        container.appendChild(div);
+      });
+    }
+
+
+    window.loadEmails = loadEmails;
+
+  </script>
+  
+</body>
+
+</html>
